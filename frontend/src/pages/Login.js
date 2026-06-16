@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,6 +26,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const justRegistered = location.state?.registered;
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -72,6 +74,11 @@ export default function Login() {
           <h1 className="auth-title">Dobrodošli nazad</h1>
           <p className="auth-subtitle">Prijavite se i nastavite planiranje</p>
 
+          {justRegistered && !error && (
+            <div className="confirm-info-box" style={{ marginBottom: '1rem' }}>
+              ✅ Račun je uspješno kreiran. Prijavite se da nastavite.
+            </div>
+          )}
           {error && <div className="form-error">⚠️ {error}</div>}
 
           <form onSubmit={handleSubmit}>

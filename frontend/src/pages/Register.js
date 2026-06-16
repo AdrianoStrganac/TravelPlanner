@@ -72,7 +72,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(form.name.trim(), form.email.trim(), form.password, form.phone.trim(), form.address.trim());
-      navigate('/home');
+      navigate('/login', { state: { registered: true } });
     } catch (err) {
       setError(err.response?.data?.message || 'Greška pri registraciji');
     } finally {

@@ -36,12 +36,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (name, email, password, phone, address) => {
+    // Registracija samo kreira račun - ne prijavljuje korisnika automatski.
+    // Korisnik se mora ručno prijaviti nakon registracije.
     const res = await axios.post('/auth/register', { name, email, password, phone, address });
-    const { token, user } = res.data;
-    localStorage.setItem('token', token);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    setUser(user);
-    return user;
+    return res.data.user;
   };
 
   const updateProfile = async (data) => {
