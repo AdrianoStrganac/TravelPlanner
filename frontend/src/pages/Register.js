@@ -51,6 +51,7 @@ export default function Register() {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [slowLoading, setSlowLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
 
@@ -70,12 +71,15 @@ export default function Register() {
     if (Object.keys(errors).length > 0) return;
 
     setLoading(true);
+    const slowTimer = setTimeout(() => setSlowLoading(true), 3000);
     try {
       await register(form.name.trim(), form.email.trim(), form.password, form.phone.trim(), form.address.trim());
       navigate('/login', { state: { registered: true } });
     } catch (err) {
       setError(err.response?.data?.message || 'Greška pri registraciji');
     } finally {
+      clearTimeout(slowTimer);
+      setSlowLoading(false);
       setLoading(false);
     }
   };
@@ -100,6 +104,11 @@ export default function Register() {
           <p className="auth-subtitle">Besplatno, brzo, bez komplikacija</p>
 
           {error && <div className="form-error">⚠️ {error}</div>}
+          {slowLoading && (
+            <div className="confirm-info-box" style={{ marginBottom: '1rem' }}>
+              ⏳ Molimo pričekajte da dohvatimo potrebne podatke...
+            </div>
+          )}
 
           <form onSubmit={handleSubmit}>
             <div className="form-group">

@@ -10,14 +10,28 @@ import Home from './pages/Home';
 import './index.css';
 
 const PrivateRoute = ({ children }) => {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="loading-screen">Učitavanje...</div>;
+  const { user, loading, slowLoading } = useAuth();
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        Učitavanje...
+        {slowLoading && <div style={{ marginTop: 8, fontSize: 14 }}>⏳ Molimo pričekajte da dohvatimo potrebne podatke...</div>}
+      </div>
+    );
+  }
   return user ? children : <Navigate to="/login" />;
 };
 
 const PublicRoute = ({ children }) => {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="loading-screen">Učitavanje...</div>;
+  const { user, loading, slowLoading } = useAuth();
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        Učitavanje...
+        {slowLoading && <div style={{ marginTop: 8, fontSize: 14 }}>⏳ Molimo pričekajte da dohvatimo potrebne podatke...</div>}
+      </div>
+    );
+  }
   return !user ? children : <Navigate to="/dashboard" />;
 };
 

@@ -24,6 +24,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [slowLoading, setSlowLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,12 +46,15 @@ export default function Login() {
     if (Object.keys(errors).length > 0) return;
 
     setLoading(true);
+    const slowTimer = setTimeout(() => setSlowLoading(true), 3000);
     try {
       await login(form.email.trim(), form.password);
       navigate('/home');
     } catch (err) {
       setError(err.response?.data?.message || 'Greška pri prijavi');
     } finally {
+      clearTimeout(slowTimer);
+      setSlowLoading(false);
       setLoading(false);
     }
   };
@@ -80,6 +84,11 @@ export default function Login() {
             </div>
           )}
           {error && <div className="form-error">⚠️ {error}</div>}
+          {slowLoading && (
+            <div className="confirm-info-box" style={{ marginBottom: '1rem' }}>
+              ⏳ Molimo pričekajte da dohvatimo potrebne podatke...
+            </div>
+          )}
 
           <form onSubmit={handleSubmit}>
             <div className="form-group">
