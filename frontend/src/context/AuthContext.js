@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import axios from './../utils/api';
 
 const AuthContext = createContext();
 
@@ -17,7 +17,7 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem('token');
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      axios.get('/api/auth/me')
+      axios.get('/auth/me')
         .then(res => setUser(res.data.user))
         .catch(() => localStorage.removeItem('token'))
         .finally(() => setLoading(false));
@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    const res = await axios.post('/api/auth/login', { email, password });
+    const res = await axios.post('/auth/login', { email, password });
     const { token, user } = res.data;
     localStorage.setItem('token', token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
@@ -36,7 +36,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (name, email, password, phone, address) => {
-    const res = await axios.post('/api/auth/register', { name, email, password, phone, address });
+    const res = await axios.post('/auth/register', { name, email, password, phone, address });
     const { token, user } = res.data;
     localStorage.setItem('token', token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
@@ -45,13 +45,13 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfile = async (data) => {
-    const res = await axios.put('/api/auth/me', data);
+    const res = await axios.put('/auth/me', data);
     setUser(res.data.user);
     return res.data.user;
   };
 
   const changePassword = async (currentPassword, newPassword) => {
-    const res = await axios.put('/api/auth/password', { currentPassword, newPassword });
+    const res = await axios.put('/auth/password', { currentPassword, newPassword });
     return res.data;
   };
 
