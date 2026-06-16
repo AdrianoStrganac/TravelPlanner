@@ -6,6 +6,17 @@ dotenv.config();
 // Postavi DB_SSL=true u .env kad se spajaš na Aiven; lokalno (XAMPP) ostaje isključeno.
 const useSSL = process.env.DB_SSL === 'true';
 
+// Aiven koristi vlastiti CA certifikat koji nije u Node.js standardnoj listi
+// povjerljivih izdavača, pa ga moramo eksplicitno dati. Postavi DB_CA_CERT
+// env varijablu na cijeli sadržaj ca.pem fajla (uključujući BEGIN/END linije).
+const sslConfig = useSSL
+  ? {
+      minVersion: 'TLSv1.2',
+      rejectUnauthorized: true,
+      ...(process.env.DB_CA_CERT ? { ca: process.env.DB_CA_CERT } : {})
+    }
+  : undefined;
+
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   port: process.env.DB_PORT || 3306,
@@ -15,7 +26,7 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   dateStrings: true,
-  ...(useSSL ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {})
+  ...(useSSL ? { ssl: sslConfig } : {})
 });
 
 const DESTINATIONS = [
